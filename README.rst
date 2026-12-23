@@ -1,6 +1,3 @@
-The ``perfectem`` package provides a set of scripts designed to test TEM performance. Some tests have been adapted from TFS SAT procedures.
-The scripts are using SerialEM's Python module. Installation on both Windows and Linux OS is supported.
-
 .. image:: https://img.shields.io/pypi/v/perfectem.svg
         :target: https://pypi.python.org/pypi/perfectem
         :alt: PyPI release
@@ -16,6 +13,11 @@ The scripts are using SerialEM's Python module. Installation on both Windows and
 .. image:: https://img.shields.io/pypi/dm/perfectem
         :target: https://pypi.python.org/pypi/perfectem
         :alt: Downloads
+
+Introduction
+------------
+
+The ``perfectem`` package provides a set of scripts designed to test TEM performance. Some tests have been adapted from TFS SAT procedures. The scripts are using SerialEM's Python module. Installation on both Windows and Linux OS is supported.
 
 Documentation
 -------------

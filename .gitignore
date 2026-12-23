@@ -1,3 +1,10 @@
+#### Eclipse and so on
+.project
+.cproject
+.pydevproject
+.classpath
+.idea
+
 #### Python
 build/
 dist/
@@ -5,14 +12,8 @@ dist/
 *.egg
 *.py[cod]
 __pycache__/
-*.so
 *~
-
-#### Eclipse and so on
-.project
-.cproject
-.pydevproject
-.classpath
-.idea
-.directory
 docs/_build
+
+#### Other
+.directory

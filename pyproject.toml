@@ -29,12 +29,12 @@ license = "GPL-3.0-or-later"
 license-files = ["LICENSE"]
 
 [project.optional-dependencies]
-dev = ["mypy"]
+dev = ["mypy", "ruff"]
 
 [project.urls]
 Homepage = "https://github.com/azazellochg/perfectem"
-"Bug Reports" = "https://github.com/azazellochg/perfectem/issues"
-Source = "https://github.com/azazellochg/perfectem"
+Documentation = "https://perfectem.readthedocs.io"
+Issues = "https://github.com/azazellochg/perfectem/issues"
 
 [project.scripts]
 perfectem = "perfectem:main"
@@ -44,8 +44,8 @@ include = ["perfectem*"]
 namespaces = false
 
 # C++ sources of the serialem module go to sdist only (built separately on Linux)
-[tool.setuptools.exclude-package-data]
-perfectem = ["SEM_python/*"]
+[tool.setuptools]
+include-package-data = false
 
 [tool.setuptools.dynamic]
 version = {attr = "perfectem.__version__"}

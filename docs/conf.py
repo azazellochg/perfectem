@@ -7,19 +7,25 @@
 # -- Project information -----------------------------------------------------
 
 project = 'perfectem'
-copyright = '2023-2025, Grigory Sharov'
+copyright = '2023-2026, Grigory Sharov'
 author = 'Grigory Sharov'
 
-# The full version, including alpha/beta/rc tags
+# The full version, including alpha/beta/rc tags (single source: perfectem/__init__.py)
 release = '0.9.6'
+version = release
 
 # -- General configuration ---------------------------------------------------
 # If your documentation needs a minimal Sphinx version, state it here.
-needs_sphinx = '7.0'
+needs_sphinx = '8.0'
+
+# Add any Sphinx extension module names here, as strings. They can be
+# extensions coming with Sphinx (named 'sphinx.ext.*') or your custom
+# ones.
+extensions = []
 
 # Add any paths that contain templates here, relative to this directory.
 source_suffix = {'.rst': 'restructuredtext'}
-master_doc = 'index'
+root_doc = 'index'
 language = 'en'
 
 # List of patterns, relative to source directory, that match files and
@@ -37,3 +43,10 @@ pygments_style = 'sphinx'
 #
 html_theme = 'sphinx_rtd_theme'
 html_theme_options = {'sticky_navigation': False, 'collapse_navigation': False, 'navigation_depth': 2}
+html_context = {
+    "display_github": True,
+    "github_user": "azazellochg",
+    "github_repo": "perfectem",
+    "github_version": "master",
+    "conf_py_path": "/docs/"
+}
