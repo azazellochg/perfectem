@@ -1,6 +1,6 @@
 # **************************************************************************
 # *
-# * Authors:     Grigory Sharov (gsharov@mrc-lmb.cam.ac.uk) [1]
+# * Authors:     Grigory Sharov (gsharov@mrclmb.ac.uk) [1]
 # *
 # * [1] MRC Laboratory of Molecular Biology, MRC-LMB
 # *
@@ -20,7 +20,7 @@
 # * 02111-1307  USA
 # *
 # *  All comments concerning this program package may be sent to the
-# *  e-mail address 'gsharov@mrc-lmb.cam.ac.uk'
+# *  e-mail address 'gsharov@mrclmb.ac.uk'
 # *
 # **************************************************************************
 
@@ -80,7 +80,7 @@ class TiltAxis(BaseSetup):
         offsets, rel_focus = zip(*sorted(zip(offsets, rel_focus)))  # ensure right order for plot points
         fig, ax = plt.subplots(figsize=(8, 6))
         ax.set_title("Tilt axis offset")
-        ax.set_xlabel("Z shift, um")
+        ax.set_xlabel("Offset from tilt axis (Y), um")
         ax.set_ylabel("Defocus offset, um")
         for i in range(len(angles)):
             values = []
@@ -128,7 +128,7 @@ class TiltAxis(BaseSetup):
 
         steps = 2 * self.maxTilt / self.increment + 1
         tilt = starttilt
-        for i in range(int(steps)):
+        for _ in range(int(steps)):
             logging.info(f"Tilt to {tilt} deg")
             self._tilt(tilt, offsets, focus0, focus, angles)
             tilt += self.increment
@@ -150,7 +150,7 @@ class TiltAxis(BaseSetup):
                                           rel_focus[j][len([angle for angle in angles if angle < 0]):],
                                           p0=0)
 
-        logging.info(f"Remaining tilt axis offsets:")
+        logging.info("Remaining tilt axis offsets:")
         for i in range(0, len(offsets)):
             logging.info(f"[{offsets[i]}]: {y0[i] + offsets[i]}, neg: "
                          f"{y0_neg[i] + offsets[i]}, pos: {y0_pos[i] + offsets[i]}")

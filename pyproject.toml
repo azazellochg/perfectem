@@ -1,0 +1,75 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "perfectem"
+dynamic = ["version"]
+authors = [{name = "Grigory Sharov", email = "gsharov@mrclmb.ac.uk"}]
+description = "Run TEM performance tests with SerialEM"
+readme = {file = "README.rst", content-type = "text/x-rst"}
+requires-python = ">=3.8"
+dependencies = ["numpy", "scipy", "matplotlib"]
+keywords = ["cryo-em", "TEM", "python", "serialem"]
+classifiers = [
+    'Development Status :: 5 - Production/Stable',
+    'Intended Audience :: Science/Research',
+    'Intended Audience :: Developers',
+    'Operating System :: OS Independent',
+    'Programming Language :: Python :: 3.8',
+    'Programming Language :: Python :: 3.9',
+    'Programming Language :: Python :: 3.10',
+    'Programming Language :: Python :: 3.11',
+    'Programming Language :: Python :: 3.12',
+    'Programming Language :: Python :: 3.13',
+    'Topic :: Scientific/Engineering',
+    'Topic :: Software Development :: Libraries'
+]
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
+
+[project.optional-dependencies]
+dev = ["mypy", "ruff"]
+
+[project.urls]
+Homepage = "https://github.com/azazellochg/perfectem"
+Documentation = "https://perfectem.readthedocs.io"
+Issues = "https://github.com/azazellochg/perfectem/issues"
+
+[project.scripts]
+perfectem = "perfectem:main"
+
+[tool.setuptools.packages.find]
+include = ["perfectem*"]
+namespaces = false
+
+# C++ sources of the serialem module go to sdist only (built separately on Linux)
+[tool.setuptools]
+include-package-data = false
+
+[tool.setuptools.package-data]
+perfectem = ["config_example.json"]
+
+[tool.setuptools.dynamic]
+version = {attr = "perfectem.__version__"}
+
+[tool.ruff]
+# target-version is taken from requires-python
+extend-exclude = ["perfectem/SEM_python"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "PLE", "RUF"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"perfectem/scripts/__init__.py" = ["F401"]  # re-exports
+
+[tool.mypy]
+files = ["perfectem"]
+exclude = ["perfectem/SEM_python/"]
+check_untyped_defs = true
+warn_unused_ignores = true
+
+[[tool.mypy.overrides]]
+module = ["serialem", "scipy.*"]
+ignore_missing_imports = true

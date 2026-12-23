@@ -1,6 +1,6 @@
 # **************************************************************************
 # *
-# * Authors:     Grigory Sharov (gsharov@mrc-lmb.cam.ac.uk) [1]
+# * Authors:     Grigory Sharov (gsharov@mrclmb.ac.uk) [1]
 # *
 # * [1] MRC Laboratory of Molecular Biology, MRC-LMB
 # *
@@ -20,7 +20,7 @@
 # * 02111-1307  USA
 # *
 # *  All comments concerning this program package may be sent to the
-# *  e-mail address 'gsharov@mrc-lmb.cam.ac.uk'
+# *  e-mail address 'gsharov@mrclmb.ac.uk'
 # *
 # **************************************************************************
 
@@ -48,17 +48,21 @@ class Eucentricity(BaseSetup):
         self.specification = kwargs.get("spec", (1, 3))  # shift and defocus, in um
 
     @staticmethod
-    def _tilt(tilt, x0, y0) -> Optional[List[float]]:
+    def _tilt(tilt) -> Optional[List[float]]:
         sem.TiltTo(tilt)
         logging.info(f"Tilting to {tilt} deg.")
-        x, y, z = sem.ReportStageXYZ()
         sem.DriftWaitTask(2.0, "A", 180, 1, 1, "F")
         sem.AutoFocus(-1)
         defocus, *_ = sem.ReportAutoFocus()
+        sem.Trial()
         if sem.ReportMeanCounts("A") < 5:  # avoid grid bars
             return None
 
-        return [tilt, abs(x-x0), abs(y-y0), abs(defocus+2)]
+        # image displacement vs the 0 deg reference, without changing image shift
+        sem.AlignTo("M", 1)
+        *_, x, y = sem.ReportAlignShift()  # nm on the specimen
+
+        return [tilt, abs(x) / 1000, abs(y) / 1000, abs(defocus+2)]
 
     def plot_results(self, results, x0, y0, z0) -> None:
         results = np.asarray(results)
@@ -125,10 +129,12 @@ class Eucentricity(BaseSetup):
         sem.TiltTo(0)
         x0, y0, z0 = sem.ReportStageXYZ()
         logging.info(f"Current stage position: {x0}, {y0}, {z0}")
+        sem.Trial()
+        sem.Copy("A", "M")  # reference image at 0 deg
         results.append([0, 0, 0, 0])
 
         for tilt in range(-5, -65, -self.increment):
-            res = self._tilt(tilt, x0, y0)
+            res = self._tilt(tilt)
             if res is not None:
                 results.append(res)
 
@@ -136,7 +142,7 @@ class Eucentricity(BaseSetup):
         sem.Delay(3, "s")
 
         for tilt in range(5, 65, self.increment):
-            res = self._tilt(tilt, x0, y0)
+            res = self._tilt(tilt)
             if res is not None:
                 results.append(res)
 

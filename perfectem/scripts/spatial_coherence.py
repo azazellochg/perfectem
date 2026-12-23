@@ -1,6 +1,6 @@
 # **************************************************************************
 # *
-# * Authors:     Grigory Sharov (gsharov@mrc-lmb.cam.ac.uk) [1]
+# * Authors:     Grigory Sharov (gsharov@mrclmb.ac.uk) [1]
 # *
 # * [1] MRC Laboratory of Molecular Biology, MRC-LMB
 # *
@@ -20,7 +20,7 @@
 # * 02111-1307  USA
 # *
 # *  All comments concerning this program package may be sent to the
-# *  e-mail address 'gsharov@mrc-lmb.cam.ac.uk'
+# *  e-mail address 'gsharov@mrclmb.ac.uk'
 # *
 # **************************************************************************
 
@@ -31,7 +31,7 @@ import scipy.ndimage as ndimg
 import serialem as sem
 
 from ..common import BaseSetup
-from ..config import DEBUG
+from .. import config
 
 
 class C2Fringes(BaseSetup):
@@ -73,8 +73,8 @@ class C2Fringes(BaseSetup):
         sem.Record()
         params = sem.ImageProperties("A")
         dim_x, dim_y = params[0], params[1]
-        data = np.asarray(sem.bufferImage("A")).astype("int16")
-        if DEBUG:
+        data = np.asarray(sem.bufferImage("A"))
+        if config.DEBUG:
             sem.SaveToOtherFile("A", "JPG", "NONE", f"C2_fringes_{self.timestamp}.jpg")
 
         # Rotate img by -45 deg and extract a line profile of certain width

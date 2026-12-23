@@ -1,6 +1,6 @@
 # **************************************************************************
 # *
-# * Authors:     Grigory Sharov (gsharov@mrc-lmb.cam.ac.uk) [1]
+# * Authors:     Grigory Sharov (gsharov@mrclmb.ac.uk) [1]
 # *
 # * [1] MRC Laboratory of Molecular Biology, MRC-LMB
 # *
@@ -20,7 +20,7 @@
 # * 02111-1307  USA
 # *
 # *  All comments concerning this program package may be sent to the
-# *  e-mail address 'gsharov@mrc-lmb.cam.ac.uk'
+# *  e-mail address 'gsharov@mrclmb.ac.uk'
 # *
 # **************************************************************************
 
@@ -34,7 +34,7 @@ import serialem as sem
 
 from ..common import BaseSetup
 from ..utils import pretty_date
-from ..config import DEBUG
+from .. import config
 
 
 class Anisotropy(BaseSetup):
@@ -191,7 +191,7 @@ class Anisotropy(BaseSetup):
                     Measurement performed       {pretty_date(get_time=True)}
                     Microscope type             {self.scope_name}
                     Recorded at magnification   {self.mag // 1000} kx
-                    Defocus range               {self.def_min // 10000}-{self.def_max // 10000} um
+                    Defocus range               {self.def_min / 10000:g}-{self.def_max / 10000:g} um
                     Camera used                 {sem.ReportCameraName(self.CAMERA_NUM)}
 
                     Anisotropy is measured as a deviation from linear
@@ -231,8 +231,8 @@ class Anisotropy(BaseSetup):
             logging.info(f"Acquiring image with defocus of {-def_set} A")
             sem.SetDefocus(-def_set / 10000)
             sem.Record()
-            if DEBUG:
-                sem.SaveToOtherFile("A", "JPG", "NONE", f"def_{def_set}.jpg")
+            if config.DEBUG:
+                sem.SaveToOtherFile("A", "JPG", "NONE", f"def_{def_set}_{self.timestamp}.jpg")
             sem.FFT("A")
             try:
                 min_limit = -def_set/10000+2
@@ -247,9 +247,9 @@ class Anisotropy(BaseSetup):
                 results.append([(-2 * def_get * 10000 + ast_get * 10000)/2,
                                 (-2 * def_get * 10000 - ast_get * 10000)/2,
                                 astang_get])
-                def_set += step
             except Exception as e:
                 logging.error(str(e))
+            def_set += step
 
         self.prepare_for_plot(results)
         sem.RestoreFocus()

@@ -1,6 +1,6 @@
 # **************************************************************************
 # *
-# * Authors:     Grigory Sharov (gsharov@mrc-lmb.cam.ac.uk) [1]
+# * Authors:     Grigory Sharov (gsharov@mrclmb.ac.uk) [1]
 # *
 # * [1] MRC Laboratory of Molecular Biology, MRC-LMB
 # *
@@ -20,7 +20,7 @@
 # * 02111-1307  USA
 # *
 # *  All comments concerning this program package may be sent to the
-# *  e-mail address 'gsharov@mrc-lmb.cam.ac.uk'
+# *  e-mail address 'gsharov@mrclmb.ac.uk'
 # *
 # **************************************************************************
 
@@ -49,11 +49,11 @@ class GainRef(BaseSetup):
         self.check_before_acquire()
         sem.Record()
 
-        data = np.asarray(sem.bufferImage("A")).astype("int16")
+        data = np.asarray(sem.bufferImage("A"))
         data = data - np.mean(data)
         data_ft = np.fft.fft2(data)
         data_acf = np.fft.ifft2(data_ft * np.conjugate(data_ft))
-        acf = np.abs(data_acf)
+        acf = np.fft.fftshift(np.abs(data_acf))  # zero shift peak to the center
 
-        fig, axes = plot_fft_and_text(acf)
+        fig, _ = plot_fft_and_text(acf)
         fig.savefig(f"gain_check_acf_{self.timestamp}.png")

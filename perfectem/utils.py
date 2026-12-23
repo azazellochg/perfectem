@@ -1,6 +1,6 @@
 # **************************************************************************
 # *
-# * Authors:     Grigory Sharov (gsharov@mrc-lmb.cam.ac.uk) [1]
+# * Authors:     Grigory Sharov (gsharov@mrclmb.ac.uk) [1]
 # *
 # * [1] MRC Laboratory of Molecular Biology, MRC-LMB
 # *
@@ -20,7 +20,7 @@
 # * 02111-1307  USA
 # *
 # *  All comments concerning this program package may be sent to the
-# *  e-mail address 'gsharov@mrc-lmb.cam.ac.uk'
+# *  e-mail address 'gsharov@mrclmb.ac.uk'
 # *
 # **************************************************************************
 
@@ -45,17 +45,23 @@ def moving_average(x: np.ndarray, window: int) -> np.ndarray:
     return np.convolve(x, np.ones(window), 'valid') / window
 
 
-def radial_profile(data: np.ndarray) -> np.ndarray:
-    """ Calculate rotational average, as in https://stackoverflow.com/a/21242776/2641718 """
+def radial_profile(data: np.ndarray, mask: Optional[np.ndarray] = None) -> np.ndarray:
+    """ Calculate rotational average, as in https://stackoverflow.com/a/21242776/2641718
+    :param mask: optional boolean array, average only over True pixels
+    """
     y, x = np.indices(data.shape)
-    center = np.array([(x.max() - x.min()) / 2.0, (y.max() - y.min()) / 2.0])
+    center = np.array([data.shape[1] // 2, data.shape[0] // 2])  # FFT origin
     r = np.sqrt((x-center[0])**2 + (y-center[1])**2)
-    r = r.astype(int)
+    r = np.rint(r).astype(int)
+    if mask is not None:
+        r, data = r[mask], data[mask]
     tbin = np.bincount(r.ravel(), data.ravel())
     nr = np.bincount(r.ravel())
-    radialprofile = tbin / nr
+    with np.errstate(invalid="ignore"):  # radii without pixels in the mask
+        radialprofile = tbin / nr
+    radialprofile[:2] = np.nan  # skip the central peak, keep index = radius in pixels
 
-    return radialprofile[2:int(center[0])]
+    return radialprofile[:center[0]]
 
 
 def plot_fft_and_text(data: np.ndarray, spec: Optional[float] = None,

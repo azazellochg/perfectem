@@ -1,6 +1,6 @@
 # **************************************************************************
 # *
-# * Authors:     Grigory Sharov (gsharov@mrc-lmb.cam.ac.uk) [1]
+# * Authors:     Grigory Sharov (gsharov@mrclmb.ac.uk) [1]
 # *
 # * [1] MRC Laboratory of Molecular Biology, MRC-LMB
 # *
@@ -20,7 +20,7 @@
 # * 02111-1307  USA
 # *
 # *  All comments concerning this program package may be sent to the
-# *  e-mail address 'gsharov@mrc-lmb.cam.ac.uk'
+# *  e-mail address 'gsharov@mrclmb.ac.uk'
 # *
 # **************************************************************************
 
@@ -32,7 +32,7 @@ import serialem as sem
 
 from ..common import BaseSetup
 from ..utils import pretty_date
-from ..config import DEBUG
+from .. import config
 
 
 class StageDrift(BaseSetup):
@@ -98,9 +98,9 @@ class StageDrift(BaseSetup):
                 res[name].append(r)
             logging.info("-" * 40)
 
-        if DEBUG:
+        if config.DEBUG:
             for k, v in res.items():
-                logging.debug(f"{k}: {v}")
+                logging.info(f"{k}: {v}")
 
         logging.info(f"Average of {self.times} trials:")
         avg_res = {}
@@ -141,7 +141,7 @@ class StageDrift(BaseSetup):
                 a.plot(x, y, marker='.', label="measure #%d" % (ind + 1))
                 a.set_title('%s axis' % r)
                 a.axhline(y=self.drift_crit, color='r', linestyle='--')
-                if avg_res:
+                if r in avg_res:
                     a.text(0.5, 0.5, 'Avg time: %0.2f s' % avg_res[r], transform=a.transAxes)
                 else:
                     a.text(0.5, 0.5, 'Target drift not reached', transform=a.transAxes)
@@ -156,7 +156,7 @@ class StageDrift(BaseSetup):
                             Stage position:             {[round(x, 2) for x in position]}
                             Camera used                 {sem.ReportCameraName(self.CAMERA_NUM)}
 
-                            From a starting position move {self.shift} um in each direction and 
+                            From a starting position move {self.shift} um in each direction and
                             measure drift until it is below threshold.
 
                             Specification (Krios): < 0.5 nm/min ?
@@ -170,7 +170,7 @@ class StageDrift(BaseSetup):
         fig.savefig(f"stage_drift_{self.timestamp}.png")
 
     def _run(self) -> None:
-        if self.SCOPE_HAS_AUTOFILL and sem.DewarsRemainingTime() < 300:
+        if self.SCOPE_HAS_AUTOFILL and 0 <= sem.DewarsRemainingTime() < 600:  # -1/-2: no fill scheduled
             sem.Pause("10 min left before the next LN autofill cycle, do you really want to continue?")
 
         self.change_aperture("c2", 50)

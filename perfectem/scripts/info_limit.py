@@ -1,6 +1,6 @@
 # **************************************************************************
 # *
-# * Authors:     Grigory Sharov (gsharov@mrc-lmb.cam.ac.uk) [1]
+# * Authors:     Grigory Sharov (gsharov@mrclmb.ac.uk) [1]
 # *
 # * [1] MRC Laboratory of Molecular Biology, MRC-LMB
 # *
@@ -20,7 +20,7 @@
 # * 02111-1307  USA
 # *
 # *  All comments concerning this program package may be sent to the
-# *  e-mail address 'gsharov@mrc-lmb.cam.ac.uk'
+# *  e-mail address 'gsharov@mrclmb.ac.uk'
 # *
 # **************************************************************************
 
@@ -31,7 +31,7 @@ import serialem as sem
 
 from ..common import BaseSetup
 from ..utils import plot_fft_and_text, pretty_date
-from ..config import DEBUG
+from .. import config
 
 
 class InfoLimit(BaseSetup):
@@ -83,10 +83,10 @@ class InfoLimit(BaseSetup):
         pix = params[4] * 10
         sem.AddImages("A", "B")
         sem.FFT("A")
-        if DEBUG:
+        if config.DEBUG:
             sem.SaveToOtherFile("AF", "JPG", "NONE", f"info_limit_0-tilt_{self.timestamp}.jpg")
         sem.ImageShiftByMicrons(-self.shift, 0.)
-        data = np.asarray(sem.bufferImage("AF")).astype("int16")
+        data = np.asarray(sem.bufferImage("AF"))
 
         textstr = f"""
                     INFORMATION LIMIT at 0 degrees tilt
@@ -105,5 +105,5 @@ class InfoLimit(BaseSetup):
                     Specification: {self.specification} nm
         """
 
-        fig, axes = plot_fft_and_text(data, spec=self.specification, pix=pix, text=textstr)
+        fig, _ = plot_fft_and_text(data, spec=self.specification, pix=pix, text=textstr)
         fig.savefig(f"info_limit_0-tilt_{self.timestamp}.png")

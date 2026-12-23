@@ -1,6 +1,6 @@
 # **************************************************************************
 # *
-# * Authors:     Grigory Sharov (gsharov@mrc-lmb.cam.ac.uk) [1]
+# * Authors:     Grigory Sharov (gsharov@mrclmb.ac.uk) [1]
 # *
 # * [1] MRC Laboratory of Molecular Biology, MRC-LMB
 # *
@@ -20,7 +20,7 @@
 # * 02111-1307  USA
 # *
 # *  All comments concerning this program package may be sent to the
-# *  e-mail address 'gsharov@mrc-lmb.cam.ac.uk'
+# *  e-mail address 'gsharov@mrclmb.ac.uk'
 # *
 # **************************************************************************
 
@@ -30,7 +30,7 @@ import matplotlib.pyplot as plt
 import serialem as sem
 
 from ..common import BaseSetup
-from ..config import DEBUG
+from .. import config
 from ..utils import radial_profile, plot_fft_and_text, invert_pixel_axis, pretty_date
 
 
@@ -72,16 +72,15 @@ class PointRes(BaseSetup):
         dim, pix = params[0], params[4] * 10
         sem.FFT("A")
 
-        data = np.asarray(sem.bufferImage("AF")).astype("int16")
+        data = np.asarray(sem.bufferImage("AF"))
         # use only the top right quadrant
-        res = np.copy(data)
-        halfx, halfy = res.shape[0] // 2 - 1, res.shape[1] // 2 - 1
-        res[:, :halfy] = 0
-        res[halfx:, halfy:] = 0
+        mask = np.zeros(data.shape, dtype=bool)
+        halfx, halfy = data.shape[0] // 2 - 1, data.shape[1] // 2 - 1
+        mask[:halfx, halfy:] = True
 
-        rad = radial_profile(res)
-        if DEBUG:
-            sem.SaveToOtherFile("AF", "JPG", "NONE", f"thon_rings_{self.timestamp}.jpg")
+        rad = radial_profile(data, mask)
+        if config.DEBUG:
+            sem.SaveToOtherFile("AF", "JPG", "NONE", f"point_resolution_{self.timestamp}.jpg")
 
         textstr = f"""
                     POINT TO POINT RESOLUTION
@@ -112,8 +111,9 @@ class PointRes(BaseSetup):
         # mark 0.2 nm
         mark = dim * pix / (self.specification * 10)
         value = rad[int(mark)]
-        plt.annotate(f'{self.specification} nm', xy=(mark, value + 0.01),
-                     xytext=(mark, value + 0.1), fontsize=20,
+        offset = 0.2 * (np.nanmax(rad) - np.nanmin(rad))  # arrow length in profile units
+        plt.annotate(f'{self.specification} nm', xy=(mark, value),
+                     xytext=(mark, value + offset), fontsize=20,
                      arrowprops=dict(facecolor='red',
                                      shrink=0.05))
 

@@ -1,8 +1,6 @@
-#!python
-# -*- coding: utf-8 -*-
 # **************************************************************************
 # *
-# * Authors:     Grigory Sharov (gsharov@mrc-lmb.cam.ac.uk) [1]
+# * Authors:     Grigory Sharov (gsharov@mrclmb.ac.uk) [1]
 # *
 # * [1] MRC Laboratory of Molecular Biology, MRC-LMB
 # *
@@ -22,7 +20,7 @@
 # * 02111-1307  USA
 # *
 # *  All comments concerning this program package may be sent to the
-# *  e-mail address 'gsharov@mrc-lmb.cam.ac.uk'
+# *  e-mail address 'gsharov@mrclmb.ac.uk'
 # *
 # **************************************************************************
 
@@ -30,9 +28,9 @@ import importlib
 import argparse
 from typing import List, Optional
 
-from .config import microscopes
+from . import config
 
-__version__ = '0.9.5'
+__version__ = '0.9.6'
 
 tests = {
     "AFIS": "AFIS validation",
@@ -61,19 +59,25 @@ def show_all_tests(print_docstr: bool = False) -> None:
             print("="*80)
 
 
-def main(argv: Optional[List] = None) -> None:
+def main(argv: Optional[List] = None) -> int:
     try:
-        import serialem
+        import serialem  # noqa: F401
     except ModuleNotFoundError:
-        raise ImportError("This program must be run on the computer with SerialEM Python module")
+        raise ModuleNotFoundError("This program must be run on the computer with SerialEM Python module") from None
 
     parser = argparse.ArgumentParser(description="This script launches selected TEM performance test")
     parser.add_argument("-l", "--list", default=False, action='store_true',
                         help="Show detailed description for each test")
+    parser.add_argument("-c", "--config",
+                        help="Path to JSON config file (default: ~/perfectem_config.json)")
     args = parser.parse_args(argv)
+    if not config.load_config(args.config):
+        return 0
+    microscopes = config.microscopes
+
     if args.list:
         show_all_tests(print_docstr=True)
-        return
+        return 0
     else:
         print("\nChoose a performance test to run: (run program with -l to see the details for each test)")
         show_all_tests(False)
@@ -95,10 +99,4 @@ def main(argv: Optional[List] = None) -> None:
         func_object = getattr(module, func_name)
         print(func_object.__doc__)
         func_args = list(microscopes.values())[scope_num][func_name]
-        func_object(scope_name=scope_name, **func_args).run()
-
-
-def main_gui() -> None:
-    from .gui import Application
-    gui = Application(tests, microscopes)
-    gui.create_widgets()
+        return 0 if func_object(scope_name=scope_name, **func_args).run() else 1

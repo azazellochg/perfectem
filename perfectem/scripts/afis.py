@@ -1,6 +1,6 @@
 # **************************************************************************
 # *
-# * Authors:     Grigory Sharov (gsharov@mrc-lmb.cam.ac.uk) [1]
+# * Authors:     Grigory Sharov (gsharov@mrclmb.ac.uk) [1]
 # *
 # * [1] MRC Laboratory of Molecular Biology, MRC-LMB
 # *
@@ -20,7 +20,7 @@
 # * 02111-1307  USA
 # *
 # *  All comments concerning this program package may be sent to the
-# *  e-mail address 'gsharov@mrc-lmb.cam.ac.uk'
+# *  e-mail address 'gsharov@mrclmb.ac.uk'
 # *
 # **************************************************************************
 
@@ -50,7 +50,7 @@ class AFIS(BaseSetup):
         super().__init__(log_fn, **kwargs)
         self.defocus = kwargs.get("defocus", -2)
         self.shift = kwargs.get("max_imgsh", 12.0)
-        self.specification = kwargs.get("spec", (750, 100))  # for Krios (coma in nm, astig in nm)
+        self.specification = kwargs.get("spec", (750, 10))  # for Krios (coma in nm, astig in nm)
 
     @staticmethod
     def _mrad_to_nm(mrad):
@@ -75,13 +75,13 @@ class AFIS(BaseSetup):
             (0, self.shift)
         ]
         res = []
-        
+
         sem.NoMessageBoxOnError()
         self.check_before_acquire()
         for img in bis_positions:
-            sem.SetImageShift(img[0], img[1], self.DELAY)  # units ~ match microns in delphi scripting exampler
+            sem.SetImageShift(0, 0)
+            sem.ImageShiftByMicrons(img[0], img[1], self.DELAY)  # um on specimen
             try:
-                sem.AutoFocus(-2)
                 sem.FixAstigmatismByCTF(1, 1, 0)
                 sem.FixComaByCTF(1, 1, 0)
             except sem.SEMerror as e:
@@ -95,7 +95,7 @@ class AFIS(BaseSetup):
 
         sem.SetImageShift(0, 0)
         sem.NoMessageBoxOnError(0)
-        sem.SetUserSetting("DriftProtection", 1, 1)
+        sem.SetUserSetting("DriftProtection", 1)
 
         textstr = f"""
                     AFIS calibration check
