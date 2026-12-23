@@ -2,5 +2,5 @@ include README.rst
 include LICENSE
 include CHANGES.txt
 include perfectem/SEM_python/*
-
-global-exclude *~ *.py[cod] *.so
+graft docs
+prune docs/_build
