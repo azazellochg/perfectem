@@ -1,27 +1,37 @@
-# Workflow to send master to pypi
-name: master to pypi
-# Triggers the workflow on push to the master branch
+# Build sdist + wheel. Pushes to master also publish to PyPI.
+name: build and publish
 on:
   push:
-    branches: [ master ]
-# A workflow run is made up of one or more jobs that can run sequentially or in parallel
+    branches: [ devel, master ]
+
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    permissions:
-      # IMPORTANT: this permission is mandatory for Trusted Publishing
-      id-token: write
     steps:
     - uses: actions/checkout@v4
     - uses: actions/setup-python@v5
       with:
         python-version: '3.12'
-    - name: Install dependencies
+    - name: Build sdist and wheel
       run: |
-        python -m pip install --upgrade pip
-        pip install setuptools twine build
-        pip install numpy scipy matplotlib mrcfile
-    - name: Build dist
-      run: python -m build --no-isolation
+        python -m pip install --upgrade pip build
+        python -m build
+    - uses: actions/upload-artifact@v4
+      with:
+        name: dist
+        path: dist/*
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    permissions:
+      # IMPORTANT: this permission is mandatory for Trusted Publishing
+      id-token: write
+    steps:
+    - uses: actions/download-artifact@v4
+      with:
+        name: dist
+        path: dist
     - name: Publish package distributions to PyPI
       uses: pypa/gh-action-pypi-publish@release/v1
