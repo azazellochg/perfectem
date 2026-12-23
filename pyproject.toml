@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "perfectem"
 dynamic = ["version"]
-authors = [{name = "Grigory Sharov", email = "gsharov@mrc-lmb.cam.ac.uk"}]
+authors = [{name = "Grigory Sharov", email = "gsharov@mrclmb.ac.uk"}]
 description = "Run TEM performance tests with SerialEM"
 readme = {file = "README.rst", content-type = "text/x-rst"}
 requires-python = ">=3.8"
