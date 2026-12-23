@@ -59,7 +59,7 @@ def show_all_tests(print_docstr: bool = False) -> None:
             print("="*80)
 
 
-def main(argv: Optional[List] = None) -> None:
+def main(argv: Optional[List] = None) -> Optional[int]:
     try:
         import serialem
     except ModuleNotFoundError:
@@ -93,4 +93,5 @@ def main(argv: Optional[List] = None) -> None:
         func_object = getattr(module, func_name)
         print(func_object.__doc__)
         func_args = list(microscopes.values())[scope_num][func_name]
-        func_object(scope_name=scope_name, **func_args).run()
+        if not func_object(scope_name=scope_name, **func_args).run():
+            return 1

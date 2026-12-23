@@ -104,7 +104,7 @@ class BaseSetup:
 
     def select_camera(self, camera_num: Optional[int] = None) -> None:
         """ Choose camera to use. """
-        if camera_num is None:  # enter from cmd, not GUI
+        if camera_num is None:  # ask the user
             camera_num = 1
             camera_names = []
             while True:
@@ -163,25 +163,28 @@ class BaseSetup:
 
         raise NotImplementedError
 
-    def run(self) -> None:
-        """ Main function to execute a script. """
+    def run(self) -> bool:
+        """ Main function to execute a script. Return False if it failed. """
 
         test_name = type(self).__name__
         start_time = datetime.now()
         logging.info(f"Starting script {test_name} {start_time.strftime('%d/%m/%Y %H:%M:%S')}")
 
+        success = True
         try:
             sem.SetImageShift(0, 0)
             if abs(sem.ReportTiltAngle()) > 0.1:
                 sem.TiltTo(0)
             self._run()
-        except Exception as e:
-            logging.error(f"Script {test_name} has failed: {str(e)}")
+        except Exception:
+            logging.exception(f"Script {test_name} has failed")
+            success = False
 
         elapsed = datetime.now() - start_time
         logging.info(f"Completed script {test_name}, elapsed time: {elapsed}")
 
         sem.Exit(1)
+        return success
 
     def check_eps(self) -> None:
         """ Check max eps after setup beam but before area setup. """
@@ -304,8 +307,11 @@ class BaseSetup:
         """ Adapted from https://sphinx-emdocs.readthedocs.io/en/latest/serialEM-note-more-about-z-height.html#z-byv2-function """
 
         old_mag, _, _ = sem.ReportMag()
-        old_spot = sem.ReportSpotSize()
-        old_beam = sem.ReportIlluminatedArea()
+        old_spot = int(sem.ReportSpotSize())
+        if self.SCOPE_HAS_C3:
+            old_beam = sem.ReportIlluminatedArea()
+        else:
+            old_beam = sem.ReportPercentC2()[0]
 
         if not self.SCOPE_HAS_C3:
             self.setup_beam(mag=6700, spot=3, beamsize=58.329, mode="micro")
@@ -329,7 +335,10 @@ class BaseSetup:
         sem.RestoreFocus()
         sem.SetMag(old_mag)
         sem.SetSpotSize(old_spot)
-        sem.SetIlluminatedArea(old_beam)
+        if self.SCOPE_HAS_C3:
+            sem.SetIlluminatedArea(old_beam)
+        else:
+            sem.SetPercentC2(old_beam)
 
     @staticmethod
     def autofocus(target: float, precision: float = 0.05,

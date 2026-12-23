@@ -74,12 +74,11 @@ class PointRes(BaseSetup):
 
         data = np.asarray(sem.bufferImage("AF"))
         # use only the top right quadrant
-        res = np.copy(data)
-        halfx, halfy = res.shape[0] // 2 - 1, res.shape[1] // 2 - 1
-        res[:, :halfy] = 0
-        res[halfx:, halfy:] = 0
+        mask = np.zeros(data.shape, dtype=bool)
+        halfx, halfy = data.shape[0] // 2 - 1, data.shape[1] // 2 - 1
+        mask[:halfx, halfy:] = True
 
-        rad = radial_profile(res)
+        rad = radial_profile(data, mask)
         if DEBUG:
             sem.SaveToOtherFile("AF", "JPG", "NONE", f"point_resolution_{self.timestamp}.jpg")
 
