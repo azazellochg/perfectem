@@ -79,9 +79,9 @@ class AFIS(BaseSetup):
         sem.NoMessageBoxOnError()
         self.check_before_acquire()
         for img in bis_positions:
-            sem.SetImageShift(img[0], img[1], self.DELAY)  # units ~ match microns in delphi scripting exampler
+            sem.SetImageShift(0, 0)
+            sem.ImageShiftByMicrons(img[0], img[1], self.DELAY)  # um on specimen
             try:
-                sem.AutoFocus(-2)
                 sem.FixAstigmatismByCTF(1, 1, 0)
                 sem.FixComaByCTF(1, 1, 0)
             except sem.SEMerror as e:

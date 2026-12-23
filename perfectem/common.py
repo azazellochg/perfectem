@@ -65,6 +65,7 @@ class BaseSetup:
 
         sem.ClearPersistentVars()
         sem.SetUserSetting("DriftProtection", 1)
+        sem.SetUserSetting("SideBySideFFT", 1)  # FFT scripts read the FFT window (AF)
 
         # Set settings for astig & coma correction to match Record
         sem.SetUserSetting("CtfBinning", 0)
@@ -300,7 +301,7 @@ class BaseSetup:
                             "SerialEM will decrease the magnification automatically")
         sem.SetAbsoluteFocus(0)
         sem.ChangeFocus(-30)
-        sem.Eucentricity(2 if fine else 1)
+        sem.Eucentricity(2 if fine else 3)  # refine only or rough + refine
         sem.ChangeFocus(30)
 
     def euc_by_beamtilt(self) -> None:
