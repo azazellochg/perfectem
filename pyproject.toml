@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "perfectem"
+dynamic = ["version"]
+authors = [{name = "Grigory Sharov", email = "gsharov@mrc-lmb.cam.ac.uk"}]
+description = "Run TEM performance tests with SerialEM"
+readme = {file = "README.rst", content-type = "text/x-rst"}
+requires-python = ">=3.8"
+dependencies = ["numpy", "scipy", "matplotlib"]
+keywords = ["cryo-em", "TEM", "python", "serialem"]
+classifiers = [
+    'Development Status :: 5 - Production/Stable',
+    'Intended Audience :: Science/Research',
+    'Intended Audience :: Developers',
+    'Operating System :: OS Independent',
+    'Programming Language :: Python :: 3.8',
+    'Programming Language :: Python :: 3.9',
+    'Programming Language :: Python :: 3.10',
+    'Programming Language :: Python :: 3.11',
+    'Programming Language :: Python :: 3.12',
+    'Programming Language :: Python :: 3.13',
+    'Topic :: Scientific/Engineering',
+    'Topic :: Software Development :: Libraries'
+]
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
+
+[project.optional-dependencies]
+dev = ["mypy"]
+
+[project.urls]
+Homepage = "https://github.com/azazellochg/perfectem"
+"Bug Reports" = "https://github.com/azazellochg/perfectem/issues"
+Source = "https://github.com/azazellochg/perfectem"
+
+[project.scripts]
+perfectem = "perfectem:main"
+
+[project.gui-scripts]
+perfectem-gui = "perfectem:main_gui"
+
+[tool.setuptools.packages.find]
+include = ["perfectem*"]
+namespaces = false
+
+# C++ sources of the serialem module go to sdist only (built separately on Linux)
+[tool.setuptools.exclude-package-data]
+perfectem = ["SEM_python/*"]
+
+[tool.setuptools.dynamic]
+version = {attr = "perfectem.__version__"}
