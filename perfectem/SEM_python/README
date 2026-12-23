@@ -1,5 +1,5 @@
 Files for building python serialem module
-Source files updated 06/11/2025 from https://bio3d.colorado.edu/SerialEM/PythonModule/
+Source files updated 23/12/2026 from https://bio3d.colorado.edu/SerialEM/PythonModule/
 Trim ^M with sed -i 's/\r$//'
 Build with: python setup.py build
 

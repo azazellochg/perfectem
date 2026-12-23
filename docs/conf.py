@@ -4,6 +4,12 @@
 # list see the documentation:
 # https://www.sphinx-doc.org/en/master/usage/configuration.html
 
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from perfectem import __version__
+
 # -- Project information -----------------------------------------------------
 
 project = 'perfectem'
@@ -11,7 +17,7 @@ copyright = '2023-2026, Grigory Sharov'
 author = 'Grigory Sharov'
 
 # The full version, including alpha/beta/rc tags (single source: perfectem/__init__.py)
-release = '0.9.6'
+release = __version__
 version = release
 
 # -- General configuration ---------------------------------------------------

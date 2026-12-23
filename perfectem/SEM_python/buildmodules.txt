@@ -1,34 +1,41 @@
 #!/bin/bash
-curVer=4.2
+curVer=4.4
+
+# ADJUST THIS WHEN CHANGE THE BUILD
+numModules=9
+distDir="../Distribution/Microsoft.VC140/64bit"
 
 if [ $# -gt 0 ] ; then
     if [ "$1" == "-f" ] ; then rm -r build ; fi
+else
+    files=`ls PythonModules/*.pyd PythonModules/*/*.pyd | wc -w`
+    if [[ $files -ne $numModules ]] ; then rm -r build ; fi
 fi
 
 pushd ../SerialEM
-hgupd
+gitupd
 if [ $? -ne 0 ] ; then echo "Error updating SerialEM" ; exit 1 ; fi
 popd
 
 diff -q ../SerialEM/MacroMasterList.h . > /dev/null 2>&1
 masterDiff=$?
 if [ $masterDiff -eq 0 ] ; then
-    hg incoming | grep changeset > /dev/null 2>&1
-    if [[ $? -ne 0 && -e build ]] ; then
+    incoming=`git log HEAD..origin`
+    if [[ -z "$incoming" && -e build ]] ; then
         echo "nothing to do"
         exit 0
     fi
 fi
 
-hgupd
+gitupd
 if [ $? -ne 0 ] ; then echo "Error updating PythonModule" ; exit 1 ; fi
     
 if [ $masterDiff -ne 0 ] ; then
     cp -f ../SerialEM/MacroMasterList.h .
     if [ $? -ne 0 ] ; then echo "Error copying changed masterList" ; exit 1 ; fi
-    hg commit -m "Changed in SerialEM" MacroMasterList.h
+    gitcom "Changed in SerialEM" MacroMasterList.h
     if [ $? -ne 0 ] ; then echo "Error committing changed masterList" ; exit 1 ; fi
-    hg push
+    git push
 fi
     
 rm -rf build
@@ -38,19 +45,18 @@ mkdir PythonModules/2.7
 mkdir PythonModules/3.4-32
 mkdir PythonModules/3.4-64
 
-
 "C:/Program Files (x86)/Python27/python" setup.py build
 if [ $? -ne 0 ] ; then echo "Error building for 2.7" ; exit 1 ; fi
 "C:/Program Files (x86)/Python34/python" setup.py build
 if [ $? -ne 0 ] ; then echo "Error building for 3.4-32" ; exit 1 ; fi
-"C:/Program Files (x86)/Python35/python" setup.py build
-if [ $? -ne 0 ] ; then echo "Error building for 3.5-32" ; exit 1 ; fi
+#"C:/Program Files (x86)/Python35/python" setup.py build
+#if [ $? -ne 0 ] ; then echo "Error building for 3.5-32" ; exit 1 ; fi
 "C:/Program Files/Python34/python" setup.py build
 if [ $? -ne 0 ] ; then echo "Error building for 3.4-64" ; exit 1 ; fi
-"C:/Program Files/Python35/python" setup.py build
-if [ $? -ne 0 ] ; then echo "Error building for 3.5-64" ; exit 1 ; fi
-"C:/Program Files/Python36/python" setup.py build
-if [ $? -ne 0 ] ; then echo "Error building for 3.6" ; exit 1 ; fi
+#"C:/Program Files/Python35/python" setup.py build
+#if [ $? -ne 0 ] ; then echo "Error building for 3.5-64" ; exit 1 ; fi
+#"C:/Program Files/Python36/python" setup.py build
+#if [ $? -ne 0 ] ; then echo "Error building for 3.6" ; exit 1 ; fi
 "C:/Program Files/Python38/python" setup.py build
 if [ $? -ne 0 ] ; then echo "Error building for 3.8" ; exit 1 ; fi
 "C:/Program Files/Python39/python" setup.py build
@@ -61,15 +67,26 @@ if [ $? -ne 0 ] ; then echo "Error building for 3.11" ; exit 1 ; fi
 if [ $? -ne 0 ] ; then echo "Error building for 3.12" ; exit 1 ; fi
 "C:/Program Files/Python313/python" setup.py build
 if [ $? -ne 0 ] ; then echo "Error building for 3.13" ; exit 1 ; fi
+"C:/Program Files/Python314/python" setup.py build
+if [ $? -ne 0 ] ; then echo "Error building for 3.14" ; exit 1 ; fi
 # Open terminal as Admin and "C:/Program Files/Pythonxxx/Scripts/pip" install setuptools
+# Add new version to about_scripts
+# Fix numModules at top when this changes
+# Make sure deprecated ones are actually removed
 
 cp build/lib*/*cp*pyd PythonModules
 cp build/lib.win32-2.7/serialem.pyd PythonModules/2.7
 cp build/lib.win32-3.4/serialem.pyd PythonModules/3.4-32
 cp build/lib.win-amd64-3.4/serialem.pyd PythonModules/3.4-64
 
-cp "C:/Program Files (x86)/Microsoft Visual Studio 14.0/VC/redist/x64/Microsoft.VC140.CRT/msvcp140.dll" PythonModules
+if [ -e "$distDir" ] ; then
+    cp -p $distDir/msvcp140.dll PythonModules
+else
+    cp -p "C:/Program Files (x86)/Microsoft Visual Studio 14.0/VC/redist/x64/Microsoft.VC140.CRT/msvcp140.dll" PythonModules
+fi
 chmod u+w PythonModules/msvcp140.dll
+files=`ls PythonModules/*.pyd PythonModules/*/*.pyd | wc -w`
+if [[ $files -ne $numModules ]] ; then echo "Not all the modules were built" ; exit 1 ; fi
 
 if [ -n "$SIGNWRAPPER" ] ; then
     files=`ls PythonModules/*.pyd PythonModules/*/*.pyd PythonModules/*.dll`
