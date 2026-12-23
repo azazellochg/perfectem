@@ -6,6 +6,7 @@
     - drop unused mrcfile dependency, requirements.txt removed
     - license metadata: GPL-3.0-or-later, matching the source file headers
     - remove GUI
+    - config file moved to ~/perfectem_config.py (created from config_example.py on first run), new -c option to use another file
 0.9.5:
     - afis # of checks reduced to 4
     - added frame alignment with SEM plugin, enabled for Young fringes and gold diffraction tests

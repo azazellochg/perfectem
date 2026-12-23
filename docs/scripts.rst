@@ -43,8 +43,15 @@ Getting started
 
 The scripts have been tested only on TFS Titan Krios and Glacios microscopes. All tests except maybe Point resolution (which needs a Pt-Ir grid) require a cross-grating grid (e.g. **AGS106L** Diffraction grating replica with latex spheres) inserted and the eucentric height adjusted. Also, it is assumed that the microscope is already well aligned.
 
-First, have a look at **config.py**: edit *microscopes* dictionary and individual parameters for each test. Make sure SerialEM is open. To start the program, simply type in the Windows CMD / Linux console:
+The first run of **perfectem** creates a config file **perfectem_config.py** in your home folder (e.g. *C:\\Users\\<user>*) from **config_example.py** and exits.
+Edit *microscopes* dictionary and individual parameters for each test in that file. Make sure SerialEM is open. To start the program, simply type in the Windows CMD / Linux console:
 
 .. code-block:: python
 
     perfectem
+
+To use a different config file, run:
+
+.. code-block:: python
+
+    perfectem -c <path_to_config_file>

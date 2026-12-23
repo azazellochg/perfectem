@@ -36,7 +36,7 @@ Copy downloaded \*.whl files to the target PC and install them:
 
     py -m pip install perfectem --no-index --find-links .
 
-If you want to install perfectem from sources instead (e.g. to edit **config.py** in place), download them from GitHub.
+If you want to install perfectem from sources instead, download them from GitHub.
 This requires Python >= 3.9 on the target PC. You will still need the wheel files for dependencies (downloaded above), as well as setuptools and pip:
 
 .. code-block:: python
@@ -66,4 +66,4 @@ Building it requires a C++ compiler and Python development headers:
     tar -xzf perfectem-*.tar.gz
     pip install perfectem-*/perfectem/SEM_python
 
-Since SerialEM itself runs only on Windows, set *SERIALEM_IP* and *SERIALEM_PORT* in **config.py** to point to the microscope PC.
+Since SerialEM itself runs only on Windows, set *SERIALEM_IP* and *SERIALEM_PORT* in your config file (see :doc:`scripts`) to point to the microscope PC.
