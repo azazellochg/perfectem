@@ -358,9 +358,9 @@ class BaseSetup:
                 if do_coma:
                     logging.info("Correcting coma...")
                     sem.FixComaByCTF()
-            except Exception as e:
-                logging.error(str(e))
-                sem.Exit()
+            except Exception:
+                logging.error("Astigmatism/coma correction failed")
+                raise
 
         sem.SetTargetDefocus(target)
         sem.SetAutofocusOffset(target / 2)

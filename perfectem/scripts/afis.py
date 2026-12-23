@@ -50,7 +50,7 @@ class AFIS(BaseSetup):
         super().__init__(log_fn, **kwargs)
         self.defocus = kwargs.get("defocus", -2)
         self.shift = kwargs.get("max_imgsh", 12.0)
-        self.specification = kwargs.get("spec", (750, 100))  # for Krios (coma in nm, astig in nm)
+        self.specification = kwargs.get("spec", (750, 10))  # for Krios (coma in nm, astig in nm)
 
     @staticmethod
     def _mrad_to_nm(mrad):

@@ -111,8 +111,9 @@ class PointRes(BaseSetup):
         # mark 0.2 nm
         mark = dim * pix / (self.specification * 10)
         value = rad[int(mark)]
-        plt.annotate(f'{self.specification} nm', xy=(mark, value + 0.01),
-                     xytext=(mark, value + 0.1), fontsize=20,
+        offset = 0.2 * (np.nanmax(rad) - np.nanmin(rad))  # arrow length in profile units
+        plt.annotate(f'{self.specification} nm', xy=(mark, value),
+                     xytext=(mark, value + offset), fontsize=20,
                      arrowprops=dict(facecolor='red',
                                      shrink=0.05))
 

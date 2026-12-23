@@ -100,7 +100,7 @@ class StageDrift(BaseSetup):
 
         if config.DEBUG:
             for k, v in res.items():
-                logging.debug(f"{k}: {v}")
+                logging.info(f"{k}: {v}")
 
         logging.info(f"Average of {self.times} trials:")
         avg_res = {}
@@ -170,7 +170,7 @@ class StageDrift(BaseSetup):
         fig.savefig(f"stage_drift_{self.timestamp}.png")
 
     def _run(self) -> None:
-        if self.SCOPE_HAS_AUTOFILL and sem.DewarsRemainingTime() < 300:
+        if self.SCOPE_HAS_AUTOFILL and 0 <= sem.DewarsRemainingTime() < 600:  # -1/-2: no fill scheduled
             sem.Pause("10 min left before the next LN autofill cycle, do you really want to continue?")
 
         self.change_aperture("c2", 50)
