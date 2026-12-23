@@ -90,5 +90,5 @@ class GoldDiffr(BaseSetup):
                     Specification: {self.specification} nm
         """
 
-        fig, axes = plot_fft_and_text(data, spec=self.specification, pix=pix, text=textstr)
+        fig, _ = plot_fft_and_text(data, spec=self.specification, pix=pix, text=textstr)
         fig.savefig(f"gold_diffr_{self.timestamp}.png")

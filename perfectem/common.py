@@ -152,11 +152,11 @@ class BaseSetup:
     def func_is_implemented(func: str, arg: Optional[Any] = None) -> bool:
         """ Check is SerialEM supports a certain command. """
 
+        args = () if arg is None else (arg,)
         try:
-            func = f"sem.{func}({arg if arg else ''})"
-            eval(func)
+            getattr(sem, func)(*args)
             return True
-        except:
+        except Exception:
             return False
 
     def _run(self) -> None:
@@ -238,7 +238,7 @@ class BaseSetup:
         logging.info(f"Setting illumination: probe={mode}, mag={mag}, spot={spot}, beam={beamsize}")
         new_probe = 0 if mode == "nano" else 1
         probe_changed = sem.ReportProbeMode() != new_probe
-        old_mag, old_lm, _ = sem.ReportMag()
+        old_mag, _, _ = sem.ReportMag()
         mag_changed = old_mag != mag
         spot_changed = int(sem.ReportSpotSize()) != spot
 
@@ -293,7 +293,7 @@ class BaseSetup:
         """ Check FOV before running eucentricity by stage. """
         min_fov = sem.ReportProperty("EucentricityCoarseMinField")  # um
         pix = sem.ReportCurrentPixelSize("T")  # nm, with binning
-        area_x, area_y, _, _, _, _ = sem.ReportCameraSetArea("T")  # binned pix
+        area_x, _, _, _, _, _ = sem.ReportCameraSetArea("T")  # binned pix
         area = area_x * pix / 1000  # um
         if area < min_fov:
             logging.warning(f"With current View settings, the FOV is "
@@ -324,7 +324,7 @@ class BaseSetup:
         sem.SetAbsoluteFocus(0)
         sem.ChangeFocus(-30)
 
-        for i in range(2):
+        for _ in range(2):
             sem.AutoFocus(-1)
             res = sem.ReportAutoFocus()[0]
             if abs(res) < 0.3:
@@ -381,7 +381,7 @@ class BaseSetup:
             logging.warning(f"Autofocus did not converge: {v} um (target {target} um)")
             return
 
-        logging.info(f"Autofocusing: done!")
+        logging.info("Autofocusing: done!")
 
     def check_before_acquire(self) -> None:
         """ Check dewars and pumps before acquiring. """

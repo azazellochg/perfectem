@@ -55,5 +55,5 @@ class GainRef(BaseSetup):
         data_acf = np.fft.ifft2(data_ft * np.conjugate(data_ft))
         acf = np.fft.fftshift(np.abs(data_acf))  # zero shift peak to the center
 
-        fig, axes = plot_fft_and_text(acf)
+        fig, _ = plot_fft_and_text(acf)
         fig.savefig(f"gain_check_acf_{self.timestamp}.png")

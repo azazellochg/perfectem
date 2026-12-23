@@ -156,7 +156,7 @@ class StageDrift(BaseSetup):
                             Stage position:             {[round(x, 2) for x in position]}
                             Camera used                 {sem.ReportCameraName(self.CAMERA_NUM)}
 
-                            From a starting position move {self.shift} um in each direction and 
+                            From a starting position move {self.shift} um in each direction and
                             measure drift until it is below threshold.
 
                             Specification (Krios): < 0.5 nm/min ?

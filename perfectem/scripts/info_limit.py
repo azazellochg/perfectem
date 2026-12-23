@@ -105,5 +105,5 @@ class InfoLimit(BaseSetup):
                     Specification: {self.specification} nm
         """
 
-        fig, axes = plot_fft_and_text(data, spec=self.specification, pix=pix, text=textstr)
+        fig, _ = plot_fft_and_text(data, spec=self.specification, pix=pix, text=textstr)
         fig.savefig(f"info_limit_0-tilt_{self.timestamp}.png")

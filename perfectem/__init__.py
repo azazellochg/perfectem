@@ -61,9 +61,9 @@ def show_all_tests(print_docstr: bool = False) -> None:
 
 def main(argv: Optional[List] = None) -> int:
     try:
-        import serialem
+        import serialem  # noqa: F401
     except ModuleNotFoundError:
-        raise ModuleNotFoundError("This program must be run on the computer with SerialEM Python module")
+        raise ModuleNotFoundError("This program must be run on the computer with SerialEM Python module") from None
 
     parser = argparse.ArgumentParser(description="This script launches selected TEM performance test")
     parser.add_argument("-l", "--list", default=False, action='store_true',

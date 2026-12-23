@@ -58,7 +58,7 @@ class AtlasRealignment(BaseSetup):
                     Microscope type             {self.scope_name}
                     Recorded at magnification   {self.mag}x
                     Camera used                 {sem.ReportCameraName(self.CAMERA_NUM)}
-                    
+
                     Avg shiftX = {avg[0]:.1f}um, shiftY = {avg[1]:.1f}um, rotation = {avg[2]:.1f}deg
 
                     Atlas realignment is checked after reloading the same grid.

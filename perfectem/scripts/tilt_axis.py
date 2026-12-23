@@ -128,7 +128,7 @@ class TiltAxis(BaseSetup):
 
         steps = 2 * self.maxTilt / self.increment + 1
         tilt = starttilt
-        for i in range(int(steps)):
+        for _ in range(int(steps)):
             logging.info(f"Tilt to {tilt} deg")
             self._tilt(tilt, offsets, focus0, focus, angles)
             tilt += self.increment
@@ -150,7 +150,7 @@ class TiltAxis(BaseSetup):
                                           rel_focus[j][len([angle for angle in angles if angle < 0]):],
                                           p0=0)
 
-        logging.info(f"Remaining tilt axis offsets:")
+        logging.info("Remaining tilt axis offsets:")
         for i in range(0, len(offsets)):
             logging.info(f"[{offsets[i]}]: {y0[i] + offsets[i]}, neg: "
                          f"{y0_neg[i] + offsets[i]}, pos: {y0_pos[i] + offsets[i]}")

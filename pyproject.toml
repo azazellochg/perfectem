@@ -52,3 +52,24 @@ perfectem = ["config_example.json"]
 
 [tool.setuptools.dynamic]
 version = {attr = "perfectem.__version__"}
+
+[tool.ruff]
+# target-version is taken from requires-python
+extend-exclude = ["perfectem/SEM_python"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "PLE", "RUF"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"perfectem/scripts/__init__.py" = ["F401"]  # re-exports
+
+[tool.mypy]
+files = ["perfectem"]
+exclude = ["perfectem/SEM_python/"]
+check_untyped_defs = true
+warn_unused_ignores = true
+
+[[tool.mypy.overrides]]
+module = ["serialem", "scipy.*"]
+ignore_missing_imports = true

@@ -75,7 +75,7 @@ class AFIS(BaseSetup):
             (0, self.shift)
         ]
         res = []
-        
+
         sem.NoMessageBoxOnError()
         self.check_before_acquire()
         for img in bis_positions:
