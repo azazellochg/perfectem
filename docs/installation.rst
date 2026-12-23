@@ -4,8 +4,11 @@ Installation
 Requirements for this package:
 
     * python >= 3.8
-    * matplotlib, mrcfile, numpy, scipy
-    * SerialEM Python module will be compiled during installation unless already present
+    * matplotlib, numpy, scipy
+    * SerialEM Python module (see below)
+
+On Windows, the SerialEM Python module is installed together with SerialEM.
+On Linux, you need to build it yourself (see below).
 
 Online installation on Windows
 ##############################
@@ -17,11 +20,11 @@ This assumes you have connection to the Internet. Execute from the command line
 
     py -m pip install perfectem
 
-Offline installation on Windows 7 or 10
-#######################################
+Offline installation on Windows
+###############################
 
-The command below will download perfectem and its dependencies on a computer connected to the Internet. We assume your microscope PC runs Windows 7 or Windows 10
-64-bit OS. You need to know the Python version on the microscope PC (example below is for 3.8):
+The command below will download perfectem and its dependencies on a computer connected to the Internet.
+You need to know the Python version on the microscope PC (example below is for 3.8). Python must be 64-bit, since SerialEM provides its Python module only for 64-bit Python 3.6+:
 
 .. code-block:: python
 
@@ -33,18 +36,34 @@ Copy downloaded \*.whl files to the target PC and install them:
 
     py -m pip install perfectem --no-index --find-links .
 
-If you want to install perfectem from sources instead, download them from GitHub. You will still need the wheel files for dependencies:
+If you want to install perfectem from sources instead (e.g. to edit **config.py** in place), download them from GitHub.
+This requires Python >= 3.9 on the target PC. You will still need the wheel files for dependencies (downloaded above), as well as setuptools and pip:
 
 .. code-block:: python
 
-    py -m pip install matplotlib mrcfile numpy scipy --no-index --find-links .
-    py -m pip install -e <source_directory>
+    pip download -d . pip setuptools --python-version 39 --only-binary=:all: --platform win_amd64
+
+Then on the target PC:
+
+.. code-block:: python
+
+    py -m pip install --upgrade pip --no-index --find-links .
+    py -m pip install -e <source_directory> --no-index --find-links .
 
 Installation on Linux
 #####################
 
-The installation command is the same as above:
-
 .. code-block:: python
 
     pip install perfectem
+
+The SerialEM Python module sources are included in perfectem source distribution or GitHub repository.
+Building it requires a C++ compiler and Python development headers:
+
+.. code-block:: python
+
+    pip download --no-deps --no-binary :all: perfectem
+    tar -xzf perfectem-*.tar.gz
+    pip install perfectem-*/perfectem/SEM_python
+
+Since SerialEM itself runs only on Windows, set *SERIALEM_IP* and *SERIALEM_PORT* in **config.py** to point to the microscope PC.
