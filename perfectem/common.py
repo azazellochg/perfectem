@@ -33,7 +33,7 @@ from datetime import datetime
 from typing import Optional, Any
 
 from .utils import pretty_date
-from .config import SERIALEM_PORT, SERIALEM_IP
+from . import config
 
 
 class BaseSetup:
@@ -43,7 +43,7 @@ class BaseSetup:
                  camera_num: Optional[int] = None, **kwargs: Any) -> None:
         """ Setup logger, camera settings and common SerialEM params. """
 
-        sem.ConnectToSEM(SERIALEM_PORT, SERIALEM_IP)
+        sem.ConnectToSEM(config.SERIALEM_PORT, config.SERIALEM_IP)
         sem.NoMessageBoxOnError()
         self.scope_name = scope_name
         self.SCOPE_HAS_C3 = self.func_is_implemented("ReportIlluminatedArea")

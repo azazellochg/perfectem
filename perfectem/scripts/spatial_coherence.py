@@ -31,7 +31,7 @@ import scipy.ndimage as ndimg
 import serialem as sem
 
 from ..common import BaseSetup
-from ..config import DEBUG
+from .. import config
 
 
 class C2Fringes(BaseSetup):
@@ -74,7 +74,7 @@ class C2Fringes(BaseSetup):
         params = sem.ImageProperties("A")
         dim_x, dim_y = params[0], params[1]
         data = np.asarray(sem.bufferImage("A"))
-        if DEBUG:
+        if config.DEBUG:
             sem.SaveToOtherFile("A", "JPG", "NONE", f"C2_fringes_{self.timestamp}.jpg")
 
         # Rotate img by -45 deg and extract a line profile of certain width

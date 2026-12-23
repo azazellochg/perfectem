@@ -30,7 +30,7 @@ import matplotlib.pyplot as plt
 import serialem as sem
 
 from ..common import BaseSetup
-from ..config import DEBUG
+from .. import config
 from ..utils import radial_profile, plot_fft_and_text, invert_pixel_axis, pretty_date
 
 
@@ -74,7 +74,7 @@ class ThonRings(BaseSetup):
         mask[:halfx, halfy:] = True
 
         rad = radial_profile(data, mask)
-        if DEBUG:
+        if config.DEBUG:
             sem.SaveToOtherFile("AF", "JPG", "NONE", f"thon_rings_{self.timestamp}.jpg")
 
         textstr = f"""

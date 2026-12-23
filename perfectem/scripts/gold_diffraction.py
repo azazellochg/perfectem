@@ -30,7 +30,7 @@ import serialem as sem
 
 from ..common import BaseSetup
 from ..utils import plot_fft_and_text, pretty_date
-from ..config import DEBUG
+from .. import config
 
 
 class GoldDiffr(BaseSetup):
@@ -72,7 +72,7 @@ class GoldDiffr(BaseSetup):
         params = sem.ImageProperties("A")
         pix = params[4] * 10
         sem.FFT("A")
-        if DEBUG:
+        if config.DEBUG:
             sem.SaveToOtherFile("AF", "JPG", "NONE", f"gold_diffr_{self.timestamp}.jpg")
         data = np.asarray(sem.bufferImage("AF"))
 

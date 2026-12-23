@@ -47,5 +47,8 @@ namespaces = false
 [tool.setuptools]
 include-package-data = false
 
+[tool.setuptools.package-data]
+perfectem = ["config_example.json"]
+
 [tool.setuptools.dynamic]
 version = {attr = "perfectem.__version__"}

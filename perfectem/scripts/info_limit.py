@@ -31,7 +31,7 @@ import serialem as sem
 
 from ..common import BaseSetup
 from ..utils import plot_fft_and_text, pretty_date
-from ..config import DEBUG
+from .. import config
 
 
 class InfoLimit(BaseSetup):
@@ -83,7 +83,7 @@ class InfoLimit(BaseSetup):
         pix = params[4] * 10
         sem.AddImages("A", "B")
         sem.FFT("A")
-        if DEBUG:
+        if config.DEBUG:
             sem.SaveToOtherFile("AF", "JPG", "NONE", f"info_limit_0-tilt_{self.timestamp}.jpg")
         sem.ImageShiftByMicrons(-self.shift, 0.)
         data = np.asarray(sem.bufferImage("AF"))

@@ -32,7 +32,7 @@ import serialem as sem
 
 from ..common import BaseSetup
 from ..utils import pretty_date
-from ..config import DEBUG
+from .. import config
 
 
 class StageDrift(BaseSetup):
@@ -98,7 +98,7 @@ class StageDrift(BaseSetup):
                 res[name].append(r)
             logging.info("-" * 40)
 
-        if DEBUG:
+        if config.DEBUG:
             for k, v in res.items():
                 logging.debug(f"{k}: {v}")
 

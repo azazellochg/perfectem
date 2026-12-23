@@ -24,14 +24,11 @@
 # *
 # **************************************************************************
 
-import sys
-import shutil
 import importlib
-import importlib.util
 import argparse
-from pathlib import Path
-from types import ModuleType
 from typing import List, Optional
+
+from . import config
 
 __version__ = '0.9.6'
 
@@ -51,29 +48,6 @@ tests = {
 }
 
 
-def load_config(path: Optional[str] = None) -> Optional[ModuleType]:
-    """ Load the config file as perfectem.config module.
-    Without a path, use ~/perfectem_config.py, created from config_example.py on first run.
-    Return None if the default config was just created.
-    """
-    if path is None:
-        cfg_path = Path.home() / "perfectem_config.py"
-        if not cfg_path.exists():
-            shutil.copy(Path(__file__).with_name("config_example.py"), cfg_path)
-            print(f"Created config file {cfg_path}\nPlease edit it and run perfectem again.")
-            return None
-    else:
-        cfg_path = Path(path)
-
-    print(f"Using config file: {cfg_path}")
-    spec = importlib.util.spec_from_file_location("perfectem.config", cfg_path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    sys.modules["perfectem.config"] = module
-
-    return module
-
-
 def show_all_tests(print_docstr: bool = False) -> None:
     """ Print list of tests, with an optional docstring for each. """
     for i, item in enumerate(tests.items()):
@@ -85,7 +59,7 @@ def show_all_tests(print_docstr: bool = False) -> None:
             print("="*80)
 
 
-def main(argv: Optional[List] = None) -> Optional[int]:
+def main(argv: Optional[List] = None) -> int:
     try:
         import serialem
     except ModuleNotFoundError:
@@ -95,16 +69,15 @@ def main(argv: Optional[List] = None) -> Optional[int]:
     parser.add_argument("-l", "--list", default=False, action='store_true',
                         help="Show detailed description for each test")
     parser.add_argument("-c", "--config",
-                        help="Path to config file (default: ~/perfectem_config.py)")
+                        help="Path to JSON config file (default: ~/perfectem_config.json)")
     args = parser.parse_args(argv)
-    config = load_config(args.config)
-    if config is None:
-        return
+    if not config.load_config(args.config):
+        return 0
     microscopes = config.microscopes
 
     if args.list:
         show_all_tests(print_docstr=True)
-        return
+        return 0
     else:
         print("\nChoose a performance test to run: (run program with -l to see the details for each test)")
         show_all_tests(False)
@@ -126,5 +99,4 @@ def main(argv: Optional[List] = None) -> Optional[int]:
         func_object = getattr(module, func_name)
         print(func_object.__doc__)
         func_args = list(microscopes.values())[scope_num][func_name]
-        if not func_object(scope_name=scope_name, **func_args).run():
-            return 1
+        return 0 if func_object(scope_name=scope_name, **func_args).run() else 1

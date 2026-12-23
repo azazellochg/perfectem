@@ -34,7 +34,7 @@ import serialem as sem
 
 from ..common import BaseSetup
 from ..utils import pretty_date
-from ..config import DEBUG
+from .. import config
 
 
 class Anisotropy(BaseSetup):
@@ -231,7 +231,7 @@ class Anisotropy(BaseSetup):
             logging.info(f"Acquiring image with defocus of {-def_set} A")
             sem.SetDefocus(-def_set / 10000)
             sem.Record()
-            if DEBUG:
+            if config.DEBUG:
                 sem.SaveToOtherFile("A", "JPG", "NONE", f"def_{def_set}.jpg")
             sem.FFT("A")
             try:
