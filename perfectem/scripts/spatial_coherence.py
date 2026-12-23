@@ -73,7 +73,7 @@ class C2Fringes(BaseSetup):
         sem.Record()
         params = sem.ImageProperties("A")
         dim_x, dim_y = params[0], params[1]
-        data = np.asarray(sem.bufferImage("A")).astype("int16")
+        data = np.asarray(sem.bufferImage("A"))
         if DEBUG:
             sem.SaveToOtherFile("A", "JPG", "NONE", f"C2_fringes_{self.timestamp}.jpg")
 

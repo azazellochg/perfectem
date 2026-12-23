@@ -56,10 +56,10 @@ class AtlasRealignment(BaseSetup):
 
                     Measurement performed       {pretty_date(get_time=True)}
                     Microscope type             {self.scope_name}
-                    Recorded at magnification   {self.mag // 1000} kx
+                    Recorded at magnification   {self.mag}x
                     Camera used                 {sem.ReportCameraName(self.CAMERA_NUM)}
                     
-                    Avg shiftX = {avg[1]:.1f}um, shiftY = {avg[2]:.1f}um, rotation = {avg[0]:.1f}deg
+                    Avg shiftX = {avg[0]:.1f}um, shiftY = {avg[1]:.1f}um, rotation = {avg[2]:.1f}deg
 
                     Atlas realignment is checked after reloading the same grid.
         """
@@ -69,10 +69,19 @@ class AtlasRealignment(BaseSetup):
         fig.tight_layout()
         fig.savefig(f"atlas_realignment_{self.timestamp}.png")
 
+    @staticmethod
+    def _slot_status(slot: int) -> int:
+        """ Return -1 for error, 0 for empty, 1 for occupied.
+        SerialEM also reports the cartridge name if the Autoloader panel is in TUI. """
+        status = sem.ReportSlotStatus(slot)
+        if isinstance(status, tuple):
+            status = status[0]
+        return int(status)
+
     def _run(self) -> None:
         occupied_slots = []
         for grid in range(1, 13):
-            status = sem.ReportSlotStatus(grid)
+            status = self._slot_status(grid)
             if status == 1:
                 occupied_slots.append(grid)
 
@@ -85,12 +94,12 @@ class AtlasRealignment(BaseSetup):
         self.setup_area(self.exp, self.binning, preset="R")
 
         min_choice = min(3, len(occupied_slots))
-        grids_to_load = random.choices(occupied_slots, k=min_choice)
+        grids_to_load = random.sample(occupied_slots, k=min_choice)
         results = []
         for grid in grids_to_load:
             # load and acquire
             sem.LoadCartridge(grid)
-            if sem.ReportSlotStatus(grid) != 0:
+            if self._slot_status(grid) != 0:
                 raise RuntimeError(f"Failed to load grid {grid}")
             sem.MoveStageTo(0, 0, 0)
             self.check_before_acquire()
@@ -98,11 +107,11 @@ class AtlasRealignment(BaseSetup):
             sem.Copy("A", "M")
 
             # reload
-            sem.UnloadCartridge(grid)
-            if sem.ReportSlotStatus(grid) != 1:
+            sem.UnloadCartridge()
+            if self._slot_status(grid) != 1:
                 raise RuntimeError(f"Failed to unload grid {grid}")
             sem.LoadCartridge(grid)
-            if sem.ReportSlotStatus(grid) != 0:
+            if self._slot_status(grid) != 0:
                 raise RuntimeError(f"Failed to load grid {grid}")
             sem.MoveStageTo(0, 0, 0)
 

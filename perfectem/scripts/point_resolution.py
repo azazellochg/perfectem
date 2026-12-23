@@ -72,7 +72,7 @@ class PointRes(BaseSetup):
         dim, pix = params[0], params[4] * 10
         sem.FFT("A")
 
-        data = np.asarray(sem.bufferImage("AF")).astype("int16")
+        data = np.asarray(sem.bufferImage("AF"))
         # use only the top right quadrant
         res = np.copy(data)
         halfx, halfy = res.shape[0] // 2 - 1, res.shape[1] // 2 - 1
@@ -81,7 +81,7 @@ class PointRes(BaseSetup):
 
         rad = radial_profile(res)
         if DEBUG:
-            sem.SaveToOtherFile("AF", "JPG", "NONE", f"thon_rings_{self.timestamp}.jpg")
+            sem.SaveToOtherFile("AF", "JPG", "NONE", f"point_resolution_{self.timestamp}.jpg")
 
         textstr = f"""
                     POINT TO POINT RESOLUTION

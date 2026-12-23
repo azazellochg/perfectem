@@ -64,7 +64,7 @@ class BaseSetup:
         self.select_camera(camera_num)
 
         sem.ClearPersistentVars()
-        sem.SetUserSetting("DriftProtection", 1, 1)
+        sem.SetUserSetting("DriftProtection", 1)
 
         # Set settings for astig & coma correction to match Record
         sem.SetUserSetting("CtfBinning", 0)
@@ -87,8 +87,8 @@ class BaseSetup:
     def setup_log(self, log_fn: str) -> None:
         """ Create a log file for the script run. """
 
-        self.timestamp = pretty_date()
-        self.log_dir = f"{self.scope_name}_{self.timestamp}"
+        self.timestamp = datetime.now().strftime("%d-%m-%Y_%H-%M-%S")
+        self.log_dir = f"{self.scope_name}_{pretty_date()}"
         os.makedirs(self.log_dir, exist_ok=True)
         os.chdir(self.log_dir)
         logging.basicConfig(level=logging.INFO,
@@ -126,7 +126,7 @@ class BaseSetup:
         sem.SelectCamera(camera_num)
         self.CAMERA_NUM = camera_num
         cam_name = sem.ReportCameraName(self.CAMERA_NUM)
-        if "K2" or "K3" in cam_name:
+        if "K2" in cam_name or "K3" in cam_name:
             self.CAMERA_MODE = 1  # always counting
             self.CAMERA_HAS_DIVIDEBY2 = True
         if "Falcon 4" in cam_name:
@@ -278,7 +278,7 @@ class BaseSetup:
                 sem.SetDoseFracParams(preset, 1, 0, 1, 1, 0)  # align frames with SEM plugin
             else:
                 sem.SetDoseFracParams(preset, 0, 0, 0, 0, 0)  # no frames
-        except sem.SEMerror or sem.SEMmoduleError:
+        except (sem.SEMerror, sem.SEMmoduleError):
             pass
         sem.NoMessageBoxOnError(0)
 
@@ -319,7 +319,7 @@ class BaseSetup:
 
         for i in range(2):
             sem.AutoFocus(-1)
-            res = sem.ReportAutofocus()[0]
+            res = sem.ReportAutoFocus()[0]
             if abs(res) < 0.3:
                 break
             z = round(-1 * 0.72 * res, 2)  # 0.72 is to compensate the non-linear behavior of autofocus measurement
@@ -362,9 +362,14 @@ class BaseSetup:
             sem.FixAstigmatismByCTF()
 
         v = sem.ReportAutoFocus()[0]
-        while abs(v - target) > precision:
+        for _ in range(5):
+            if abs(v - target) <= precision:
+                break
             sem.AutoFocus()
             v = sem.ReportAutoFocus()[0]
+        else:
+            logging.warning(f"Autofocus did not converge: {v} um (target {target} um)")
+            return
 
         logging.info(f"Autofocusing: done!")
 

@@ -86,7 +86,7 @@ class InfoLimit(BaseSetup):
         if DEBUG:
             sem.SaveToOtherFile("AF", "JPG", "NONE", f"info_limit_0-tilt_{self.timestamp}.jpg")
         sem.ImageShiftByMicrons(-self.shift, 0.)
-        data = np.asarray(sem.bufferImage("AF")).astype("int16")
+        data = np.asarray(sem.bufferImage("AF"))
 
         textstr = f"""
                     INFORMATION LIMIT at 0 degrees tilt

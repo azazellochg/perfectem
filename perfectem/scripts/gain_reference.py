@@ -49,11 +49,11 @@ class GainRef(BaseSetup):
         self.check_before_acquire()
         sem.Record()
 
-        data = np.asarray(sem.bufferImage("A")).astype("int16")
+        data = np.asarray(sem.bufferImage("A"))
         data = data - np.mean(data)
         data_ft = np.fft.fft2(data)
         data_acf = np.fft.ifft2(data_ft * np.conjugate(data_ft))
-        acf = np.abs(data_acf)
+        acf = np.fft.fftshift(np.abs(data_acf))  # zero shift peak to the center
 
         fig, axes = plot_fft_and_text(acf)
         fig.savefig(f"gain_check_acf_{self.timestamp}.png")

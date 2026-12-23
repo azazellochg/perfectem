@@ -95,7 +95,7 @@ class AFIS(BaseSetup):
 
         sem.SetImageShift(0, 0)
         sem.NoMessageBoxOnError(0)
-        sem.SetUserSetting("DriftProtection", 1, 1)
+        sem.SetUserSetting("DriftProtection", 1)
 
         textstr = f"""
                     AFIS calibration check

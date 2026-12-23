@@ -141,7 +141,7 @@ class StageDrift(BaseSetup):
                 a.plot(x, y, marker='.', label="measure #%d" % (ind + 1))
                 a.set_title('%s axis' % r)
                 a.axhline(y=self.drift_crit, color='r', linestyle='--')
-                if avg_res:
+                if r in avg_res:
                     a.text(0.5, 0.5, 'Avg time: %0.2f s' % avg_res[r], transform=a.transAxes)
                 else:
                     a.text(0.5, 0.5, 'Target drift not reached', transform=a.transAxes)

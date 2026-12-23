@@ -67,7 +67,7 @@ class ThonRings(BaseSetup):
         sem.FFT("A")
         sem.CtfFind("A", -0.1, self.defocus-1, 0, 512)
 
-        data = np.asarray(sem.bufferImage("AF")).astype("int16")
+        data = np.asarray(sem.bufferImage("AF"))
         # use only the top right quadrant
         res = np.copy(data)
         halfx, halfy = res.shape[0] // 2 - 1, res.shape[1] // 2 - 1

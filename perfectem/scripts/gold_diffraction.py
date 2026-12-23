@@ -74,7 +74,7 @@ class GoldDiffr(BaseSetup):
         sem.FFT("A")
         if DEBUG:
             sem.SaveToOtherFile("AF", "JPG", "NONE", f"gold_diffr_{self.timestamp}.jpg")
-        data = np.asarray(sem.bufferImage("AF")).astype("int16")
+        data = np.asarray(sem.bufferImage("AF"))
 
         textstr = f"""
                     DIFFRACTION LIMIT at 0 degrees tilt

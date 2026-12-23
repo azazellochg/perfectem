@@ -48,14 +48,15 @@ def moving_average(x: np.ndarray, window: int) -> np.ndarray:
 def radial_profile(data: np.ndarray) -> np.ndarray:
     """ Calculate rotational average, as in https://stackoverflow.com/a/21242776/2641718 """
     y, x = np.indices(data.shape)
-    center = np.array([(x.max() - x.min()) / 2.0, (y.max() - y.min()) / 2.0])
+    center = np.array([data.shape[1] // 2, data.shape[0] // 2])  # FFT origin
     r = np.sqrt((x-center[0])**2 + (y-center[1])**2)
-    r = r.astype(int)
+    r = np.rint(r).astype(int)
     tbin = np.bincount(r.ravel(), data.ravel())
     nr = np.bincount(r.ravel())
     radialprofile = tbin / nr
+    radialprofile[:2] = np.nan  # skip the central peak, keep index = radius in pixels
 
-    return radialprofile[2:int(center[0])]
+    return radialprofile[:center[0]]
 
 
 def plot_fft_and_text(data: np.ndarray, spec: Optional[float] = None,

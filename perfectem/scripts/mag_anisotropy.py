@@ -191,7 +191,7 @@ class Anisotropy(BaseSetup):
                     Measurement performed       {pretty_date(get_time=True)}
                     Microscope type             {self.scope_name}
                     Recorded at magnification   {self.mag // 1000} kx
-                    Defocus range               {self.def_min // 10000}-{self.def_max // 10000} um
+                    Defocus range               {self.def_min / 10000:g}-{self.def_max / 10000:g} um
                     Camera used                 {sem.ReportCameraName(self.CAMERA_NUM)}
 
                     Anisotropy is measured as a deviation from linear
@@ -247,9 +247,9 @@ class Anisotropy(BaseSetup):
                 results.append([(-2 * def_get * 10000 + ast_get * 10000)/2,
                                 (-2 * def_get * 10000 - ast_get * 10000)/2,
                                 astang_get])
-                def_set += step
             except Exception as e:
                 logging.error(str(e))
+            def_set += step
 
         self.prepare_for_plot(results)
         sem.RestoreFocus()
