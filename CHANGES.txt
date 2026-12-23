@@ -5,6 +5,7 @@
     - SerialEM Python module is no longer built during installation (on Linux build it from perfectem/SEM_python)
     - drop unused mrcfile dependency, requirements.txt removed
     - license metadata: GPL-3.0-or-later, matching the source file headers
+    - remove GUI
 0.9.5:
     - afis # of checks reduced to 4
     - added frame alignment with SEM plugin, enabled for Young fringes and gold diffraction tests

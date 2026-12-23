@@ -39,9 +39,6 @@ Source = "https://github.com/azazellochg/perfectem"
 [project.scripts]
 perfectem = "perfectem:main"
 
-[project.gui-scripts]
-perfectem-gui = "perfectem:main_gui"
-
 [tool.setuptools.packages.find]
 include = ["perfectem*"]
 namespaces = false

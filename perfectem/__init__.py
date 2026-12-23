@@ -96,9 +96,3 @@ def main(argv: Optional[List] = None) -> None:
         print(func_object.__doc__)
         func_args = list(microscopes.values())[scope_num][func_name]
         func_object(scope_name=scope_name, **func_args).run()
-
-
-def main_gui() -> None:
-    from .gui import Application
-    gui = Application(tests, microscopes)
-    gui.create_widgets()
